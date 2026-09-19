@@ -1,27 +1,27 @@
-# Avaliacao Lexer MiniLang - Trabalho 03
+# Avaliação Lexer MiniLang - Trabalho 03
 
 ## Integrantes
-- Pessoa 1 (lider): scan_tokens/scan_token + integracao + entrega
-- Pessoa 2: advance/peek/peek_next/match/at_end + posicoes
-- Pessoa 3: identifier/number + palavras reservadas
-- Pessoa 4: operadores/delimitadores + line_comment + whitespace
-- Pessoa 5: tokens/diagnosticos + main.py + examples
-- Pessoa 6: testes + arguicao individual
-
-Troque pelos nomes do grupo antes de zipar.
+- Vinícius: scan_tokens/scan_token + integração + entrega
+- João: advance/peek/peek_next/match/at_end + posições
+- Kauã: identifier + palavras reservadas
+- Moura: number + literais inteiros
+- Luan: operadores/delimitadores + line_comment + whitespace
+- Matheus: tokens/diagnósticos + main.py + examples
+- Thiagão: testes + arguição individual
 
 ## Comandos
 python -m unittest discover -s tests -v
 python main.py examples/programa.min
 
-## Organizacao
-- minilang/tokens.py: Token(tipo, lexema, linha, coluna) e Diagnostic(simbolo, linha, coluna, mensagem)
-- minilang/lexer.py: cursor source/start/current, posicao line/column, operacoes obrigatorias
-- main.py: le o arquivo, roda scan_tokens, imprime tokens e erros
-- tests/test_lexer.py: casos do enunciado (intx, 007, ===, !, //, posicoes, @x)
+## Organização
+- minilang/tokens.py: Token(tipo, lexema, linha, coluna) e Diagnostic(símbolo, linha, coluna, mensagem)
+- minilang/lexer.py: cursor source/start/current, posição line/column, operações obrigatórias
+- main.py: lê o arquivo, roda scan_tokens, imprime tokens e erros
+- tests/test_lexer.py: casos do enunciado (intx, 007, ===, !, //, posições, @x)
 - examples/programa.min: programa de exemplo
 
-## Limitacoes
-- Sem re, split, geradores ou libs de tokenizacao; alfabeto com tabelas explicitas
-- CR isolado conta como quebra de linha; CRLF vira um NL so
-- TAB anda uma coluna; coluna comeca em 1
+## Limitações
+- Sem re, split, geradores ou libs de tokenização; alfabeto com tabelas explícitas
+- CR isolado conta como quebra de linha; CRLF vira um NL só
+- TAB anda uma coluna; coluna começa em 1
+

@@ -53,7 +53,7 @@ class Lexer:
         lexema = self.source[self.start:self.current]
         self.tokens.append(Token(tipo, lexema, self.start_line, self.start_column))
     def report_invalid_character(self, ch):
-        self.diagnostics.append(Diagnostic(ch, self.start_line, self.start_column, "Simbolo invalido: " + repr(ch)))
+        self.diagnostics.append(Diagnostic(ch, self.start_line, self.start_column, "Símbolo inválido: " + repr(ch)))
     def identifier(self):
         while _is_letter(self.peek()) or _is_digit(self.peek()):
             self.advance()
@@ -115,3 +115,5 @@ class Lexer:
             self.scan_token()
         self.tokens.append(Token("EOF", "", self.line, self.column))
         return self.tokens, self.diagnostics
+
+
