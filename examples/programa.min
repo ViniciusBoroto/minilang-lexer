@@ -1,0 +1,5 @@
+int total2;
+if (total2 >= 10) {
+  print(total2);
+}
+// fim
