@@ -11,9 +11,9 @@ def main():
     lexer = Lexer(source)
     tokens, diagnostics = lexer.scan_tokens()
     for t in tokens:
-        print(t.tipo + " " + repr(t.lexema) + " " + str(t.linha) + ":" + str(t.coluna))
+        print(f'{t.tipo}({repr(t.lexema)}) em {t.linha}:{t.coluna}')
     for d in diagnostics:
-        print("ERRO " + repr(d.simbolo) + " " + str(d.linha) + ":" + str(d.coluna) + " " + d.mensagem)
+        print(f'diagnóstico para {d.simbolo} em {d.linha}:{d.coluna}')
     return 0
 
 if __name__ == "__main__":
