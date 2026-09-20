@@ -2,8 +2,22 @@ from .tokens import Token, Diagnostic
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_"
 DIGITS = "0123456789"
-KEYWORDS = {"int": "KW_INT", "print": "KW_PRINT", "if": "KW_IF", "else": "KW_ELSE", "while": "KW_WHILE"}
-SINGLE = {"+": "PLUS", "-": "MINUS", "*": "STAR", "(": "LPAREN", ")": "RPAREN", "{": "LBRACE", "}": "RBRACE", ";": "SEMICOLON"}
+KEYWORDS = {
+    "int": "KW_INT",
+    "print": "KW_PRINT",
+    "if": "KW_IF",
+    "else": "KW_ELSE",
+    "while": "KW_WHILE"
+}
+SINGLE = {
+    "+": "PLUS",
+    "-": "MINUS",
+    "*": "STAR",
+    "(": "LPAREN",
+    ")": "RPAREN",
+    "{": "LBRACE",
+    "}": "RBRACE",
+    ";": "SEMICOLON" }
 
 def _is_letter(ch):
     return len(ch) == 1 and ch in LETTERS
@@ -58,7 +72,10 @@ class Lexer:
         while _is_letter(self.peek()) or _is_digit(self.peek()):
             self.advance()
         lexema = self.source[self.start:self.current]
-        tipo = KEYWORDS.get(lexema, "IDENT")
+        if lexema in KEYWORDS:
+            tipo = KEYWORDS[lexema]
+        else:
+            tipo = "IDENT"
         self.add_token(tipo)
     def number(self):
         while _is_digit(self.peek()):
@@ -115,5 +132,3 @@ class Lexer:
             self.scan_token()
         self.tokens.append(Token("EOF", "", self.line, self.column))
         return self.tokens, self.diagnostics
-
-
