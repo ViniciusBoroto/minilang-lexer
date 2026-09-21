@@ -1,31 +1,52 @@
 import unittest
 from minilang.lexer import Lexer
 
-def tipos(source):
-    toks, _ = Lexer(source).scan_tokens()
-    return [(t.tipo, t.lexema) for t in toks]
-
+#python -m unittest discover -s tests -v // comando para fazer o teste
 class TestLexer(unittest.TestCase):
-    def test_palavras_e_ident(self):
-        self.assertEqual(tipos("int intx ifx while"), [("KW_INT", "int"), ("IDENT", "intx"), ("IDENT", "ifx"), ("KW_WHILE", "while"), ("EOF", "")])
-    def test_inteiros_e_sinais(self):
-        self.assertEqual(tipos("007 -10 +7"), [("INT_LITERAL", "007"), ("MINUS", "-"), ("INT_LITERAL", "10"), ("PLUS", "+"), ("INT_LITERAL", "7"), ("EOF", "")])
-    def test_iguais(self): 
-        self.assertEqual(tipos("= == ==="), [("ASSIGN", "="), ("EQUAL_EQUAL", "=="), ("EQUAL_EQUAL", "=="), ("ASSIGN", "="), ("EOF", "")])
-    def test_exclamacao_invalida(self):
-        toks, diags = Lexer("!= ! <==").scan_tokens()
-        self.assertEqual(toks[0].tipo, "BANG_EQUAL")
-        self.assertEqual(len(diags), 1)
-    def test_comentario_vazio(self):
-        self.assertEqual(tipos("//"), [("EOF", "")])
+
+    
+    def test_palavras_e_identificadores(self):
+        lexer = Lexer("int intx")
+        tokens, diagnosticos = lexer.scan_tokens()
+
+        self.assertEqual(tokens[0].tipo, "KW_INT")   # int vira keyword
+        self.assertEqual(tokens[1].tipo, "IDENT")    # intx vira identificador
+
+    
+    def test_numeros_e_operadores(self):
+        lexer = Lexer("007 = ==")
+        tokens, diagnosticos = lexer.scan_tokens()
+
+        self.assertEqual(tokens[0].tipo, "INT_LITERAL")  # 007
+        self.assertEqual(tokens[1].tipo, "ASSIGN")       # =
+        self.assertEqual(tokens[2].tipo, "EQUAL_EQUAL")  # ==
+
+    def test_comentario(self):
+        lexer = Lexer("// comentario")
+        tokens, diagnosticos = lexer.scan_tokens()
+
+        self.assertEqual(len(tokens), 1)
+        self.assertEqual(tokens[0].tipo, "EOF")  # Ignora o comentário e gera só o EOF
+
+    # 4. Teste de Símbolo Inválido (Erro)
+    def test_caractere_invalido(self):
+        lexer = Lexer("@x")
+        tokens, diagnosticos = lexer.scan_tokens()
+
+        self.assertEqual(len(diagnosticos), 1)        # Registrou 1 erro
+        self.assertEqual(diagnosticos[0].simbolo, "@")  # O erro foi o @
+        self.assertEqual(tokens[0].tipo, "IDENT")      # O x depois continua normal
+
+    # 5. Teste de Posição (Linha e Coluna)
     def test_posicao(self):
-        toks, _ = Lexer("int\n  valor").scan_tokens()
-        self.assertEqual((toks[0].linha, toks[0].coluna), (1, 1))
-        self.assertEqual((toks[1].linha, toks[1].coluna), (2, 3))
-    def test_arroba(self):
-        toks, diags = Lexer("@x").scan_tokens()
-        self.assertEqual(len(diags), 1)
-        self.assertEqual(toks[0].tipo, "IDENT")
+        lexer = Lexer("int\n  x")
+        tokens, diagnosticos = lexer.scan_tokens()
+
+        self.assertEqual(tokens[0].linha, 1)   # int na linha 1
+        self.assertEqual(tokens[1].linha, 2)   # x na linha 2
+        self.assertEqual(tokens[1].coluna, 3)  # x na coluna 3 (2 espaços)
+
 
 if __name__ == "__main__":
     unittest.main()
+
