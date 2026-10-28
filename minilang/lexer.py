@@ -76,10 +76,9 @@ class Lexer:
             self.advance()
         lexema = self.source[self.start:self.current]
         if lexema in KEYWORDS:
-            tipo = KEYWORDS[lexema]
+            self.add_token(KEYWORDS[lexema])
         else:
-            tipo = "IDENT"
-        self.add_token(tipo)
+            self.add_token("IDENT")
     def number(self):
         while _is_digit(self.peek()):
             self.advance()
