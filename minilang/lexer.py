@@ -25,6 +25,9 @@ def _is_letter(ch):
 def _is_digit(ch):
     return len(ch) == 1 and ch in DIGITS
 
+def _is_eol(ch):
+    return ch == "\n" or ch == "\r" or ch == "\t"
+
 class Lexer:
     def __init__(self, source):
         source = source.replace("\r\n", "\n")
@@ -50,7 +53,7 @@ class Lexer:
     def advance(self):
         ch = self.source[self.current]
         self.current += 1
-        if ch == "\n" or ch == "\r":
+        if _is_eol(ch):
             self.line += 1
             self.column = 1
         else:
@@ -73,10 +76,9 @@ class Lexer:
             self.advance()
         lexema = self.source[self.start:self.current]
         if lexema in KEYWORDS:
-            tipo = KEYWORDS[lexema]
+            self.add_token(KEYWORDS[lexema])
         else:
-            tipo = "IDENT"
-        self.add_token(tipo)
+            self.add_token("IDENT")
     def number(self):
         while _is_digit(self.peek()):
             self.advance()
@@ -119,8 +121,8 @@ class Lexer:
                 self.add_token("GREATER")
         elif c in SINGLE:
             self.add_token(SINGLE[c])
-        elif c == " " or c == "\t" or c == "\n" or c == "\r":
-            while self.peek() == " " or self.peek() == "\t" or self.peek() == "\n" or self.peek() == "\r":
+        elif c == " " or _is_eol(c):
+            while self.peek() == " " or _is_eol(self.peek()):
                 self.advance()
         else:
             self.report_invalid_character(c)
