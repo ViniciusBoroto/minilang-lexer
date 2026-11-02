@@ -1,6 +1,5 @@
 import unittest
 
-
 from minilang.lexer import Lexer
 from minilang.parser import Parser, ParserError
 from minilang.ast import (
@@ -10,15 +9,13 @@ from minilang.ast import (
     Saida,
     Binaria,
     Inteiro,
-    Variavel
+    Variavel,
+    formatar_ast,
 )
 
-#python -m unittest discover -s tests -v
-#python -m unittest test_parser.py -v
 
 class TestesParser(unittest.TestCase):
 
-    
     def test_basico(self):
         texto = "int x; x = 10; print(x);"
         lexer = Lexer(texto)
@@ -32,8 +29,8 @@ class TestesParser(unittest.TestCase):
         arvore_esperada = Programa([cmd1, cmd2, cmd3])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Básico ({texto}):\n{formatar_ast(arvore_real)}")
 
-  
     def test_subtracaoesquerda(self):
         texto = "print(10 - 3 - 2);"
         lexer = Lexer(texto)
@@ -46,8 +43,8 @@ class TestesParser(unittest.TestCase):
         arvore_esperada = Programa([Saida(sub2)])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Associatividade à Esquerda ({texto}):\n{formatar_ast(arvore_real)}")
 
-    
     def test_multiplicacaoprioridade(self):
         texto = "print(2 + 3 * 4);"
         lexer = Lexer(texto)
@@ -60,8 +57,8 @@ class TestesParser(unittest.TestCase):
         arvore_esperada = Programa([Saida(soma)])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Prioridade Multiplicação ({texto}):\n{formatar_ast(arvore_real)}")
 
-   
     def test_quatroparenteses(self):
         texto = "print((2 + 3) * 4);"
         lexer = Lexer(texto)
@@ -74,8 +71,8 @@ class TestesParser(unittest.TestCase):
         arvore_esperada = Programa([Saida(mult)])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Parênteses Invertendo Precedência ({texto}):\n{formatar_ast(arvore_real)}")
 
-   
     def test_variaveisenumeros(self):
         texto = "int x; x = 5; print(x + 2 * x);"
         lexer = Lexer(texto)
@@ -92,8 +89,8 @@ class TestesParser(unittest.TestCase):
         ])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Variáveis e Números ({texto}):\n{formatar_ast(arvore_real)}")
 
-   
     def test_divisaoemultiplicacao(self):
         texto = "print(10 / 2 * 3);"
         lexer = Lexer(texto)
@@ -106,36 +103,40 @@ class TestesParser(unittest.TestCase):
         arvore_esperada = Programa([Saida(mult)])
 
         self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Divisão e Multiplicação ({texto}):\n{formatar_ast(arvore_real)}")
 
-   
     def test_errocontaincompleta(self):
         texto = "print(2 + );"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
         parser = Parser(tokens)
 
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as ctx:
             parser.programa()
+        erro = ctx.exception
+        print(f"\n[OK] Diagnóstico de Erro ({texto}):\n  Erro sintático em {erro.token.linha}:{erro.token.coluna} - {erro.mensagem}\n  Token encontrado: {erro.token.tipo}({repr(erro.token.lexema)})")
 
-  
     def test_errosempontoevirgula(self):
         texto = "x = 10"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
         parser = Parser(tokens)
 
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as ctx:
             parser.programa()
+        erro = ctx.exception
+        print(f"\n[OK] Diagnóstico de Erro ({texto}):\n  Erro sintático em {erro.token.linha}:{erro.token.coluna} - {erro.mensagem}\n  Token encontrado: {erro.token.tipo}({repr(erro.token.lexema)})")
 
-   
     def test_errocomandoinvalido(self):
         texto = "10 = x;"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
         parser = Parser(tokens)
 
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as ctx:
             parser.programa()
+        erro = ctx.exception
+        print(f"\n[OK] Diagnóstico de Erro ({texto}):\n  Erro sintático em {erro.token.linha}:{erro.token.coluna} - {erro.mensagem}\n  Token encontrado: {erro.token.tipo}({repr(erro.token.lexema)})")
 
 
 if __name__ == "__main__":
