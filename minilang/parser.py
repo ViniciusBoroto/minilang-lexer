@@ -127,3 +127,12 @@ class Parser:
         comandos = self.lista_itens()
         self.expect("EOF", "Código extra após o fim do programa")
         return Programa(comandos)
+
+    def expressao(self):
+        no = self.termo()
+        while self.check("PLUS") or self.check("MINUS"):
+            op_token = self.advance()
+            op = "+" if op_token.tipo == "PLUS" else "-"
+            direita = self.termo()
+            no = Binaria(op, no, direita)
+        return no
