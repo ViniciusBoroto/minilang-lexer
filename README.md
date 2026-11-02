@@ -5,14 +5,13 @@ Implementação de um **Parser Descendente Recursivo** para a linguagem MiniLang
 ---
 
 ## Integrantes da Equipe
-- **Duda / Rafael:** Modelagem dos nós da AST e visualizador textual (`minilang/ast.py`)
-- **João:** Infraestrutura do cursor de tokens e métodos base (`minilang/parser.py`)
-- **Kauã:** Regras de alta precedência `fator` e `termo` (`*`, `/`, identificadores, números e parênteses)
-- **Luan:** Regra de menor precedência `expressao` e associatividade à esquerda (`+`, `-`)
-- **Vinicius:** Regras de comandos (`declaracao`, `atribuicao`, `saida`) e nó raiz `programa`
-- **Matheus:** Tratamento de erros sintáticos (Fail-Fast) e integração na CLI (`main.py`)
-- **Thiagão:** Bateria de testes automatizados (`tests/test_parser.py`) e arquivos de exemplo
-
+- **Duda / Rafael:** RA 2017560
+- **João:** RA 2007857
+- **Kauã Vinicius:** RA 2018097
+- **Luan:** RA 2017588
+- **Vinicius Boroto:** RA 2017230
+- **Matheus Hespanhol:** RA 2017301
+- **Thiagão:** RA 2017597
 ---
 
 ## Instruções de Execução
@@ -79,35 +78,3 @@ Erro sintático em 1:11 - Esperado número, identificador ou '('
 Token encontrado: RPAREN(')')
 ```
 *A política adotada é **Fail-Fast**: o parser encerra a análise no primeiro erro sintático encontrado, informando linha, coluna e token rejeitado.*
-
----
-
-## Tabela de Verificação dos Casos do Slide 6
-
-| Entrada | Arquivo de Teste | Resultado Esperado | Status |
-| :--- | :--- | :--- | :---: |
-| `print(2 + 3 * 4);` | `examples/expressao_precedencia.min` | Soma na raiz, produto à direita | ✅ Passou |
-| `print((2 + 3) * 4);` | `examples/expressao_parenteses.min` | Produto na raiz, soma à esquerda | ✅ Passou |
-| `print(10 - 3 - 2);` | `examples/expressao_associatividade.min` | Agrupamento `((10 - 3) - 2)` | ✅ Passou |
-| `print(2 + );` | `examples/erro_sintatico.min` | Erro sintático em 1:11 no token `)` | ✅ Passou |
-| `print(y);` | `examples/expressao_variavel.min` | Sintaticamente válido `Saida(Variavel(y))` | ✅ Passou |
-| Entrada vazia `""` | `examples/vazio.min` | `Programa([])` | ✅ Passou |
-| Programa Slide 2 | `examples/programa_slide2.min` | `Declaracao(x)`, `Atribuicao(x)`, `Saida` | ✅ Passou |
-
----
-
-## Estrutura do Projeto
-```text
-minilang-lexer/
-├── minilang/
-│   ├── tokens.py        # Token e Diagnostic (Trabalho 01)
-│   ├── lexer.py         # Analisador Léxico (Trabalho 01)
-│   ├── ast.py           # Classes dos nós da AST e formatador hierárquico
-│   └── parser.py        # Parser descendente recursivo LL(1)
-├── tests/
-│   ├── test_lexer.py    # Testes do lexer
-│   └── test_parser.py   # Testes automatizados do parser
-├── examples/            # Arquivos de teste .min (casos dos slides)
-├── main.py              # Ponto de entrada: Lexer -> Parser -> AST / Diagnóstico
-└── README.md            # Documentação e instruções de execução
-```
