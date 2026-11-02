@@ -19,7 +19,7 @@ from minilang.ast import (
 class TestesParser(unittest.TestCase):
 
     
-    def basico(self):
+    def test_basico(self):
         texto = "int x; x = 10; print(x);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -34,7 +34,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
   
-    def subtracaoesquerda(self):
+    def test_subtracaoesquerda(self):
         texto = "print(10 - 3 - 2);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -48,7 +48,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
     
-    def multiplicacaoprioridade(self):
+    def test_multiplicacaoprioridade(self):
         texto = "print(2 + 3 * 4);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -62,7 +62,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
    
-    def quatroparenteses(self):
+    def test_quatroparenteses(self):
         texto = "print((2 + 3) * 4);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -76,7 +76,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
    
-    def variaveisenumeros(self):
+    def test_variaveisenumeros(self):
         texto = "int x; x = 5; print(x + 2 * x);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -94,7 +94,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
    
-    def divisaoemultiplicacao(self):
+    def test_divisaoemultiplicacao(self):
         texto = "print(10 / 2 * 3);"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -108,7 +108,7 @@ class TestesParser(unittest.TestCase):
         self.assertEqual(arvore_real, arvore_esperada)
 
    
-    def errocontaincompleta(self):
+    def test_errocontaincompleta(self):
         texto = "print(2 + );"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -118,7 +118,7 @@ class TestesParser(unittest.TestCase):
             parser.programa()
 
   
-    def errosempontoevirgula(self):
+    def test_errosempontoevirgula(self):
         texto = "x = 10"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
@@ -128,7 +128,7 @@ class TestesParser(unittest.TestCase):
             parser.programa()
 
    
-    def errocomandoinvalido(self):
+    def test_errocomandoinvalido(self):
         texto = "10 = x;"
         lexer = Lexer(texto)
         tokens, erros = lexer.scan_tokens()
