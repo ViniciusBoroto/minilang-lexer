@@ -7,7 +7,8 @@ KEYWORDS = {
     "print": "KW_PRINT",
     "if": "KW_IF",
     "else": "KW_ELSE",
-    "while": "KW_WHILE"
+    "while": "KW_WHILE",
+    "for": "KW_FOR",
 }
 SINGLE = {
     "+": "PLUS",
@@ -17,13 +18,17 @@ SINGLE = {
     ")": "RPAREN",
     "{": "LBRACE",
     "}": "RBRACE",
-    ";": "SEMICOLON" }
+    ";": "SEMICOLON",
+}
+
 
 def _is_letter(ch):
     return len(ch) == 1 and ch in LETTERS
 
+
 def _is_digit(ch):
     return len(ch) == 1 and ch in DIGITS
+
 
 class Lexer:
     def __init__(self, source):
@@ -37,16 +42,20 @@ class Lexer:
         self.start_column = 1
         self.tokens = []
         self.diagnostics = []
+
     def at_end(self):
         return self.current >= len(self.source)
+
     def peek(self):
         if self.at_end():
             return ""
         return self.source[self.current]
+
     def peek_next(self):
         if self.current + 1 >= len(self.source):
             return ""
         return self.source[self.current + 1]
+
     def advance(self):
         ch = self.source[self.current]
         self.current += 1
@@ -56,6 +65,7 @@ class Lexer:
         else:
             self.column += 1
         return ch
+
     def match(self, expected):
         if self.at_end():
             return False
@@ -63,27 +73,40 @@ class Lexer:
             return False
         self.advance()
         return True
+
     def add_token(self, tipo):
-        lexema = self.source[self.start:self.current]
+        lexema = self.source[self.start : self.current]
         self.tokens.append(Token(tipo, lexema, self.start_line, self.start_column))
+
     def report_invalid_character(self, ch):
-        self.diagnostics.append(Diagnostic(ch, self.start_line, self.start_column, "Símbolo inválido: " + repr(ch)))
+        self.diagnostics.append(
+            Diagnostic(
+                ch,
+                self.start_line,
+                self.start_column,
+                "Símbolo inválido: " + repr(ch),
+            )
+        )
+
     def identifier(self):
         while _is_letter(self.peek()) or _is_digit(self.peek()):
             self.advance()
-        lexema = self.source[self.start:self.current]
+        lexema = self.source[self.start : self.current]
         if lexema in KEYWORDS:
             tipo = KEYWORDS[lexema]
         else:
             tipo = "IDENT"
         self.add_token(tipo)
+
     def number(self):
         while _is_digit(self.peek()):
             self.advance()
         self.add_token("INT_LITERAL")
+
     def line_comment(self):
         while not self.at_end() and self.peek() != "\n" and self.peek() != "\r":
             self.advance()
+
     def scan_token(self):
         if self.peek() == "/" and self.peek_next() == "/":
             self.advance()
@@ -120,10 +143,16 @@ class Lexer:
         elif c in SINGLE:
             self.add_token(SINGLE[c])
         elif c == " " or c == "\t" or c == "\n" or c == "\r":
-            while self.peek() == " " or self.peek() == "\t" or self.peek() == "\n" or self.peek() == "\r":
+            while (
+                self.peek() == " "
+                or self.peek() == "\t"
+                or self.peek() == "\n"
+                or self.peek() == "\r"
+            ):
                 self.advance()
         else:
             self.report_invalid_character(c)
+
     def scan_tokens(self):
         while not self.at_end():
             self.start = self.current

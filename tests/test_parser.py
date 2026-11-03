@@ -4,9 +4,13 @@ from minilang.lexer import Lexer
 from minilang.parser import Parser, ParserError
 from minilang.ast import (
     Programa,
+    Bloco,
     Declaracao,
     Atribuicao,
     Saida,
+    Se,
+    Enquanto,
+    Para,
     Binaria,
     Inteiro,
     Variavel,
@@ -104,6 +108,65 @@ class TestesParser(unittest.TestCase):
 
         self.assertEqual(arvore_real, arvore_esperada)
         print(f"\n[OK] Teste Divisão e Multiplicação ({texto}):\n{formatar_ast(arvore_real)}")
+
+    def test_comando_if(self):
+        texto = "if (x < 10) { print(x); }"
+        lexer = Lexer(texto)
+        tokens, erros = lexer.scan_tokens()
+        parser = Parser(tokens)
+        arvore_real = parser.programa()
+
+        cond = Binaria("<", Variavel("x"), Inteiro(10))
+        corpo = Bloco([Saida(Variavel("x"))])
+        arvore_esperada = Programa([Se(cond, corpo)])
+
+        self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Comando If ({texto}):\n{formatar_ast(arvore_real)}")
+
+    def test_comando_if_else(self):
+        texto = "if (x == 10) { print(1); } else { print(0); }"
+        lexer = Lexer(texto)
+        tokens, erros = lexer.scan_tokens()
+        parser = Parser(tokens)
+        arvore_real = parser.programa()
+
+        cond = Binaria("==", Variavel("x"), Inteiro(10))
+        entao = Bloco([Saida(Inteiro(1))])
+        senao = Bloco([Saida(Inteiro(0))])
+        arvore_esperada = Programa([Se(cond, entao, senao)])
+
+        self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Comando If/Else ({texto}):\n{formatar_ast(arvore_real)}")
+
+    def test_comando_while(self):
+        texto = "while (x < 10) { x = x + 1; }"
+        lexer = Lexer(texto)
+        tokens, erros = lexer.scan_tokens()
+        parser = Parser(tokens)
+        arvore_real = parser.programa()
+
+        cond = Binaria("<", Variavel("x"), Inteiro(10))
+        corpo = Bloco([Atribuicao("x", Binaria("+", Variavel("x"), Inteiro(1)))])
+        arvore_esperada = Programa([Enquanto(cond, corpo)])
+
+        self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Comando While ({texto}):\n{formatar_ast(arvore_real)}")
+
+    def test_comando_for(self):
+        texto = "for (i = 0; i < 5; i = i + 1) { print(i); }"
+        lexer = Lexer(texto)
+        tokens, erros = lexer.scan_tokens()
+        parser = Parser(tokens)
+        arvore_real = parser.programa()
+
+        ini = Atribuicao("i", Inteiro(0))
+        cond = Binaria("<", Variavel("i"), Inteiro(5))
+        inc = Atribuicao("i", Binaria("+", Variavel("i"), Inteiro(1)))
+        corpo = Bloco([Saida(Variavel("i"))])
+        arvore_esperada = Programa([Para(ini, cond, inc, corpo)])
+
+        self.assertEqual(arvore_real, arvore_esperada)
+        print(f"\n[OK] Teste Comando For ({texto}):\n{formatar_ast(arvore_real)}")
 
     def test_errocontaincompleta(self):
         texto = "print(2 + );"
