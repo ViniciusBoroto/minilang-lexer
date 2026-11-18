@@ -2,6 +2,8 @@ from .tokens import Token
 from .ast import (
     Atribuicao,
     Binaria,
+    Bloco,
+    Booleano,
     Declaracao,
     Inteiro,
     Programa,
@@ -64,9 +66,17 @@ class Parser:
             token = self.advance()
             return Inteiro(int(token.lexema))
 
+        if self.check("KW_TRUE"):
+            self.advance()
+            return Booleano(True)
+
+        if self.check("KW_FALSE"):
+            self.advance()
+            return Booleano(False)
+
         if self.check("IDENT"):
             token = self.advance()
-            return Variavel(token.lexema)
+            return Variavel(token.lexema, token.linha, token.coluna)
 
         if self.check("LPAREN"):
             self.advance()
@@ -83,21 +93,22 @@ class Parser:
             op_token = self.advance()
             op = "*" if op_token.tipo == "STAR" else "/"
             direita = self.fator()
-            no = Binaria(op, no, direita)
+            no = Binaria(op, no, direita, op_token.linha, op_token.coluna)
         return no
 
     def declaracao(self):
-        self.expect("KW_INT", "Esperado 'int'")
+        tipo_tok = self.advance()
+        tipo = "int" if tipo_tok.tipo == "KW_INT" else "bool"
         ident_tok = self.expect("IDENT", "Esperado identificador")
         self.expect("SEMICOLON", "Esperado ';' após declaração")
-        return Declaracao(ident_tok.lexema)
+        return Declaracao(ident_tok.lexema, tipo, ident_tok.linha, ident_tok.coluna)
 
     def atribuicao(self):
         ident_tok = self.expect("IDENT", "Esperado identificador")
         self.expect("ASSIGN", "Esperado '=' após identificador")
         expr = self.expressao()
         self.expect("SEMICOLON", "Esperado ';' após atribuição")
-        return Atribuicao(ident_tok.lexema, expr)
+        return Atribuicao(ident_tok.lexema, expr, ident_tok.linha, ident_tok.coluna)
 
     def saida(self):
         self.expect("KW_PRINT", "Esperado 'print'")
@@ -107,15 +118,25 @@ class Parser:
         self.expect("SEMICOLON", "Esperado ';' após comando print")
         return Saida(expr)
 
+    def bloco(self):
+        token = self.expect("LBRACE", "Esperado '{'")
+        comandos = []
+        while not self.check("RBRACE") and not self.at_end():
+            comandos.append(self.item())
+        self.expect("RBRACE", "Esperado '}' após bloco")
+        return Bloco(comandos, token.linha, token.coluna)
+
     def item(self):
-        if self.check("KW_INT"):
+        if self.check("KW_INT") or self.check("KW_BOOL"):
             return self.declaracao()
+        elif self.check("LBRACE"):
+            return self.bloco()
         elif self.check("KW_PRINT"):
             return self.saida()
         elif self.check("IDENT"):
             return self.atribuicao()
         token = self.peek()
-        raise ParserError(token, "Comando inválido. Esperado 'int', 'print' ou atribuição")
+        raise ParserError(token, "Comando inválido. Esperado 'int', 'bool', 'print', '{' ou atribuição")
 
     def lista_itens(self):
         comandos = []
@@ -129,10 +150,18 @@ class Parser:
         return Programa(comandos)
 
     def expressao(self):
+        no = self.soma()
+        if self.check("LESS") or self.check("GREATER") or self.check("EQUAL_EQUAL"):
+            op_token = self.advance()
+            direita = self.soma()
+            no = Binaria(op_token.lexema, no, direita, op_token.linha, op_token.coluna)
+        return no
+
+    def soma(self):
         no = self.termo()
         while self.check("PLUS") or self.check("MINUS"):
             op_token = self.advance()
             op = "+" if op_token.tipo == "PLUS" else "-"
             direita = self.termo()
-            no = Binaria(op, no, direita)
+            no = Binaria(op, no, direita, op_token.linha, op_token.coluna)
         return no

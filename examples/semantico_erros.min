@@ -1,0 +1,9 @@
+x = 2;
+print(y);
+int x;
+int x;
+{
+    int y;
+    print(y);
+}
+print(y);

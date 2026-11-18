@@ -78,3 +78,36 @@ Erro sintático em 1:11 - Esperado número, identificador ou '('
 Token encontrado: RPAREN(')')
 ```
 *A política adotada é **Fail-Fast**: o parser encerra a análise no primeiro erro sintático encontrado, informando linha, coluna e token rejeitado.*
+
+---
+
+# Trabalho 03: Análise Semântica
+
+A análise semântica (`minilang/semantico.py`) percorre a AST e:
+
+- cria uma tabela de símbolos para o escopo global e uma para cada bloco `{ }`;
+- liga cada uso de variável à sua declaração (procura do escopo atual até o global);
+- calcula o tipo de cada expressão (`int`, `bool` ou `erro`);
+- mostra os erros com linha e coluna e continua a análise.
+
+Também foram adicionados ao parser: `bool`, `true`, `false`, blocos `{ }` e as comparações `<`, `>` e `==`.
+
+Regras:
+- `+ - * /` recebem `int` e `int` e dão `int`;
+- `<` e `>` recebem `int` e `int` e dão `bool`;
+- `==` recebe dois valores do mesmo tipo e dá `bool`;
+- na atribuição o tipo da expressão tem que ser igual ao da variável;
+- se um lado da expressão já deu erro, o resultado é `erro` e o erro não é repetido.
+
+Exemplo da atividade (`examples/semantico_atividade.min`):
+```bash
+python main.py examples/semantico_atividade.min
+```
+
+Erros encontrados:
+```text
+8:20: '+' precisa de int e int, recebeu int e bool
+9:5: nao pode atribuir bool em 'total' que e int
+11:7: 'acima' nao foi declarado
+12:5: 'total' ja foi declarado neste escopo (em 1:5)
+```

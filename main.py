@@ -3,6 +3,7 @@ import glob
 from minilang.lexer import Lexer
 from minilang.parser import Parser, ParserError
 from minilang.ast import formatar_ast
+from minilang.semantico import Semantico, mostrar_tabelas
 
 
 def executar_arquivo(caminho):
@@ -32,11 +33,26 @@ def executar_arquivo(caminho):
         print(formatar_ast(ast))
         print("---------------------")
         print("Análise sintática concluída com sucesso!")
-        return 0
     except ParserError as erro:
         print(f"Erro sintático em {erro.token.linha}:{erro.token.coluna} - {erro.mensagem}")
         print(f"Token encontrado: {erro.token.tipo}({repr(erro.token.lexema)})")
         return 1
+
+    semantico = Semantico()
+    erros = semantico.analisar(ast)
+
+    print("\n--- TABELAS DE SIMBOLOS ---")
+    print(mostrar_tabelas(semantico.escopos))
+
+    print("\n--- AST ANOTADA ---")
+    print(formatar_ast(ast))
+
+    print("\n--- ERROS SEMANTICOS ---")
+    if not erros:
+        print("Nenhum erro.")
+    for e in erros:
+        print(e)
+    return 0
 
 
 def main():

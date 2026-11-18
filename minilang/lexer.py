@@ -4,6 +4,9 @@ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_"
 DIGITS = "0123456789"
 KEYWORDS = {
     "int": "KW_INT",
+    "bool": "KW_BOOL",
+    "true": "KW_TRUE",
+    "false": "KW_FALSE",
     "print": "KW_PRINT",
     "if": "KW_IF",
     "else": "KW_ELSE",
