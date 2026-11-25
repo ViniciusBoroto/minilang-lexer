@@ -1,5 +1,22 @@
 # Trabalho 02: Analisador Sintático da MiniLang
 
+## Trabalhos e branches
+
+Cada trabalho da disciplina fica na sua própria branch:
+
+| Trabalho (Moodle) | Branch | Prazo |
+|---|---|---|
+| Trabalho 03 - Analisador Léxico (AP1) | `trabalho-03-lexer` | 22/09/2026 |
+| Trabalho 04 - Analisador Sintático (Aula 09) | `trabalho-04-sintatico` | 02/11/2026 |
+| Atividade da Aula 10 - Análise Semântica | `analise-semantica` | - |
+| Trabalho Final - Compilador e Máquina Virtual (Aula 12) | `trabalho-final` (ainda não criada) | 02/12/2026 |
+
+Os Trabalhos 01 e 02 do Moodle não são de código, por isso não estão aqui.
+
+**Esta branch:** Trabalho 04 - Analisador Sintático (o PDF da aula chama de Trabalho 02).
+
+---
+
 Implementação de um **Parser Descendente Recursivo** para a linguagem MiniLang, que recebe os tokens do analisador léxico, valida a estrutura sintática segundo a gramática formal LL(1) e constrói a **Árvore Sintática Abstrata (AST)**.
 
 ---
