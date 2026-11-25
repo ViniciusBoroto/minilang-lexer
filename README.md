@@ -98,7 +98,7 @@ Token encontrado: RPAREN(')')
 
 ---
 
-# Trabalho 03: Análise Semântica
+# Atividade da Aula 10: Análise Semântica
 
 A análise semântica (`minilang/semantico.py`) percorre a AST e:
 
