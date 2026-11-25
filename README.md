@@ -1,5 +1,22 @@
 # Avaliação Lexer MiniLang - Trabalho 03
 
+## Trabalhos e branches
+
+Cada trabalho da disciplina fica na sua própria branch:
+
+| Trabalho (Moodle) | Branch | Prazo |
+|---|---|---|
+| Trabalho 03 - Analisador Léxico (AP1) | `trabalho-03-lexer` | 22/09/2026 |
+| Trabalho 04 - Analisador Sintático (Aula 09) | `trabalho-04-sintatico` | 02/11/2026 |
+| Atividade da Aula 10 - Análise Semântica | `analise-semantica` | - |
+| Trabalho Final - Compilador e Máquina Virtual (Aula 12) | `trabalho-final` (ainda não criada) | 02/12/2026 |
+
+Os Trabalhos 01 e 02 do Moodle não são de código, por isso não estão aqui.
+
+**Esta branch:** Trabalho 03 - Analisador Léxico.
+
+---
+
 ## Integrantes
 - Vinícius: scan_tokens/scan_token + integração + entrega
 - João: advance/peek/peek_next/match/at_end + posições
