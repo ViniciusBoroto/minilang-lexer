@@ -1,4 +1,4 @@
-from .ast import Declaracao, Atribuicao, Saida, Bloco, Binaria, Inteiro, Booleano, Variavel
+from .ast import Declaracao, Atribuicao, Saida, Bloco, Se, Enquanto, Binaria, Inteiro, Booleano, Variavel
 
 
 class Simbolo:
@@ -67,10 +67,11 @@ class Semantico:
             no.simbolo = simbolo
 
         elif isinstance(no, Atribuicao):
-            tipo_expr = self.expressao(no.expressao)
             simbolo = self.buscar(no.nome)
             if simbolo is None:
                 self.erro(no.linha, no.coluna, f"'{no.nome}' nao foi declarado")
+            tipo_expr = self.expressao(no.expressao)
+            if simbolo is None:
                 return
             no.simbolo = simbolo
             if tipo_expr != "erro" and tipo_expr != simbolo.tipo:
@@ -84,6 +85,21 @@ class Semantico:
             for cmd in no.comandos:
                 self.comando(cmd)
             self.fechar_escopo()
+
+        elif isinstance(no, Se):
+            self.checar_condicao(no, "if")
+            self.comando(no.entao)
+            if no.senao is not None:
+                self.comando(no.senao)
+
+        elif isinstance(no, Enquanto):
+            self.checar_condicao(no, "while")
+            self.comando(no.corpo)
+
+    def checar_condicao(self, no, nome):
+        tipo = self.expressao(no.condicao)
+        if tipo != "erro" and tipo != "bool":
+            self.erro(no.linha, no.coluna, f"a condicao do {nome} precisa ser bool, recebeu {tipo}")
 
     def expressao(self, no):
         if isinstance(no, Inteiro):
@@ -108,22 +124,25 @@ class Semantico:
                 # o erro ja foi mostrado antes, nao repete
                 no.tipo = "erro"
             elif no.operador in ["+", "-", "*", "/"]:
-                no.tipo = "int"
-                if esq != "int" or dir != "int":
-                    self.erro(no.linha, no.coluna, f"'{no.operador}' precisa de int e int, recebeu {esq} e {dir}")
-                    no.tipo = "erro"
-            elif no.operador in ["<", ">"]:
-                no.tipo = "bool"
-                if esq != "int" or dir != "int":
-                    self.erro(no.linha, no.coluna, f"'{no.operador}' precisa de int e int, recebeu {esq} e {dir}")
-                    no.tipo = "erro"
-            elif no.operador == "==":
+                no.tipo = self.checar_operandos(no, esq, dir, "int", "int")
+            elif no.operador in ["<", "<=", ">", ">="]:
+                no.tipo = self.checar_operandos(no, esq, dir, "int", "bool")
+            elif no.operador in ["AND", "OR"]:
+                no.tipo = self.checar_operandos(no, esq, dir, "bool", "bool")
+            elif no.operador in ["==", "!="]:
                 no.tipo = "bool"
                 if esq != dir:
-                    self.erro(no.linha, no.coluna, f"'==' precisa de dois valores do mesmo tipo, recebeu {esq} e {dir}")
+                    self.erro(no.linha, no.coluna, f"'{no.operador}' precisa de dois valores do mesmo tipo, recebeu {esq} e {dir}")
                     no.tipo = "erro"
 
         return no.tipo
+
+    # os dois lados precisam ser do tipo `entrada`; o resultado e do tipo `saida`
+    def checar_operandos(self, no, esq, dir, entrada, saida):
+        if esq != entrada or dir != entrada:
+            self.erro(no.linha, no.coluna, f"'{no.operador}' precisa de {entrada} e {entrada}, recebeu {esq} e {dir}")
+            return "erro"
+        return saida
 
 
 def mostrar_tabelas(escopos):
