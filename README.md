@@ -22,7 +22,7 @@ Implementação de um **Parser Descendente Recursivo** para a linguagem MiniLang
 ---
 
 ## Integrantes da Equipe
-- **Duda:** RA 2017560
+- **Duda / Rafael:** RA 2017560
 - **João:** RA 2007857
 - **Kauã Vinicius:** RA 2018097
 - **Luan:** RA 2017588
