@@ -42,8 +42,10 @@ class Atribuicao(NoAST):
 
 
 class Saida(NoAST):
-    def __init__(self, expressao):
+    def __init__(self, expressao, linha=0, coluna=0):
         self.expressao = expressao
+        self.linha = linha
+        self.coluna = coluna
 
     def __repr__(self):
         return f"Saida({self.expressao})"
@@ -63,6 +65,40 @@ class Bloco(NoAST):
 
     def __eq__(self, other):
         return isinstance(other, Bloco) and self.comandos == other.comandos
+
+
+class Se(NoAST):
+    def __init__(self, condicao, entao, senao=None, linha=0, coluna=0):
+        self.condicao = condicao
+        self.entao = entao
+        self.senao = senao
+        self.linha = linha
+        self.coluna = coluna
+
+    def __repr__(self):
+        return f"Se({self.condicao}, {self.entao}, {self.senao})"
+
+    def __eq__(self, other):
+        return (
+            isinstance(other, Se)
+            and self.condicao == other.condicao
+            and self.entao == other.entao
+            and self.senao == other.senao
+        )
+
+
+class Enquanto(NoAST):
+    def __init__(self, condicao, corpo, linha=0, coluna=0):
+        self.condicao = condicao
+        self.corpo = corpo
+        self.linha = linha
+        self.coluna = coluna
+
+    def __repr__(self):
+        return f"Enquanto({self.condicao}, {self.corpo})"
+
+    def __eq__(self, other):
+        return isinstance(other, Enquanto) and self.condicao == other.condicao and self.corpo == other.corpo
 
 
 class Binaria(NoAST):
@@ -86,8 +122,10 @@ class Binaria(NoAST):
 
 
 class Inteiro(NoAST):
-    def __init__(self, valor):
+    def __init__(self, valor, linha=0, coluna=0):
         self.valor = int(valor)
+        self.linha = linha
+        self.coluna = coluna
 
     def __repr__(self):
         return f"Inteiro({self.valor})"
@@ -97,8 +135,10 @@ class Inteiro(NoAST):
 
 
 class Booleano(NoAST):
-    def __init__(self, valor):
+    def __init__(self, valor, linha=0, coluna=0):
         self.valor = valor
+        self.linha = linha
+        self.coluna = coluna
 
     def __repr__(self):
         return f"Booleano({self.valor})"
@@ -150,6 +190,14 @@ def formatar_ast(no, nivel=0):
         return f"{indent}Atribuicao({no.nome}){anotacao(no)}\n{formatar_ast(no.expressao, nivel + 1)}"
     elif isinstance(no, Saida):
         return f"{indent}Saida\n{formatar_ast(no.expressao, nivel + 1)}"
+    elif isinstance(no, Se):
+        linhas = [f"{indent}Se", formatar_ast(no.condicao, nivel + 1), f"{indent}entao", formatar_ast(no.entao, nivel + 1)]
+        if no.senao is not None:
+            linhas.append(f"{indent}senao")
+            linhas.append(formatar_ast(no.senao, nivel + 1))
+        return "\n".join(linhas)
+    elif isinstance(no, Enquanto):
+        return f"{indent}Enquanto\n{formatar_ast(no.condicao, nivel + 1)}\n{formatar_ast(no.corpo, nivel + 1)}"
     elif isinstance(no, Binaria):
         return (
             f"{indent}Binaria({no.operador}){anotacao(no)}\n"
@@ -159,7 +207,8 @@ def formatar_ast(no, nivel=0):
     elif isinstance(no, Inteiro):
         return f"{indent}Inteiro({no.valor}){anotacao(no)}"
     elif isinstance(no, Booleano):
-        return f"{indent}Booleano({no.valor}){anotacao(no)}"
+        texto = "true" if no.valor else "false"
+        return f"{indent}Booleano({texto}){anotacao(no)}"
     elif isinstance(no, Variavel):
         return f"{indent}Variavel({no.nome}){anotacao(no)}"
     return f"{indent}{repr(no)}"

@@ -5,9 +5,11 @@ from .ast import (
     Bloco,
     Booleano,
     Declaracao,
+    Enquanto,
     Inteiro,
     Programa,
     Saida,
+    Se,
     Variavel,
 )
 
@@ -61,40 +63,80 @@ class Parser:
         token_atual = self.peek()
         raise ParserError(token_atual, mensagem)
 
+    # ---------- expressoes (da menor para a maior precedencia) ----------
+
+    def expressao(self):
+        return self.ou()
+
+    def ou(self):
+        no = self.e()
+        while self.check("OR"):
+            op = self.advance()
+            direita = self.e()
+            no = Binaria("OR", no, direita, op.linha, op.coluna)
+        return no
+
+    def e(self):
+        no = self.igualdade()
+        while self.check("AND"):
+            op = self.advance()
+            direita = self.igualdade()
+            no = Binaria("AND", no, direita, op.linha, op.coluna)
+        return no
+
+    # so uma igualdade por nivel: 1 == 1 == 1 da erro
+    def igualdade(self):
+        no = self.relacional()
+        if self.check("EQUAL_EQUAL") or self.check("BANG_EQUAL"):
+            op = self.advance()
+            direita = self.relacional()
+            no = Binaria(op.lexema, no, direita, op.linha, op.coluna)
+        return no
+
+    # so uma comparacao por nivel: 1 < 2 < 3 da erro
+    def relacional(self):
+        no = self.soma()
+        if self.check("LESS") or self.check("LESS_EQUAL") or self.check("GREATER") or self.check("GREATER_EQUAL"):
+            op = self.advance()
+            direita = self.soma()
+            no = Binaria(op.lexema, no, direita, op.linha, op.coluna)
+        return no
+
+    def soma(self):
+        no = self.termo()
+        while self.check("PLUS") or self.check("MINUS"):
+            op = self.advance()
+            direita = self.termo()
+            no = Binaria(op.lexema, no, direita, op.linha, op.coluna)
+        return no
+
+    def termo(self):
+        no = self.fator()
+        while self.check("STAR") or self.check("SLASH"):
+            op = self.advance()
+            direita = self.fator()
+            no = Binaria(op.lexema, no, direita, op.linha, op.coluna)
+        return no
+
     def fator(self):
+        token = self.peek()
         if self.check("INT_LITERAL"):
-            token = self.advance()
-            return Inteiro(int(token.lexema))
-
-        if self.check("KW_TRUE"):
             self.advance()
-            return Booleano(True)
-
-        if self.check("KW_FALSE"):
+            return Inteiro(int(token.lexema), token.linha, token.coluna)
+        if self.check("BOOL_LITERAL"):
             self.advance()
-            return Booleano(False)
-
+            return Booleano(token.lexema == "true", token.linha, token.coluna)
         if self.check("IDENT"):
-            token = self.advance()
+            self.advance()
             return Variavel(token.lexema, token.linha, token.coluna)
-
         if self.check("LPAREN"):
             self.advance()
             expr = self.expressao()
             self.expect("RPAREN", "Esperado ')' após expressão")
             return expr
+        raise ParserError(token, "Esperado número, true, false, identificador ou '('")
 
-        token_atual = self.peek()
-        raise ParserError(token_atual, "Esperado número, identificador ou '('")
-
-    def termo(self):
-        no = self.fator()
-        while self.check("STAR") or self.check("SLASH"):
-            op_token = self.advance()
-            op = "*" if op_token.tipo == "STAR" else "/"
-            direita = self.fator()
-            no = Binaria(op, no, direita, op_token.linha, op_token.coluna)
-        return no
+    # ---------- comandos ----------
 
     def declaracao(self):
         tipo_tok = self.advance()
@@ -111,12 +153,12 @@ class Parser:
         return Atribuicao(ident_tok.lexema, expr, ident_tok.linha, ident_tok.coluna)
 
     def saida(self):
-        self.expect("KW_PRINT", "Esperado 'print'")
+        token = self.expect("KW_PRINT", "Esperado 'print'")
         self.expect("LPAREN", "Esperado '(' após 'print'")
         expr = self.expressao()
         self.expect("RPAREN", "Esperado ')' após expressão")
         self.expect("SEMICOLON", "Esperado ';' após comando print")
-        return Saida(expr)
+        return Saida(expr, token.linha, token.coluna)
 
     def bloco(self):
         token = self.expect("LBRACE", "Esperado '{'")
@@ -126,6 +168,27 @@ class Parser:
         self.expect("RBRACE", "Esperado '}' após bloco")
         return Bloco(comandos, token.linha, token.coluna)
 
+    def condicao(self):
+        self.expect("LPAREN", "Esperado '(' antes da condição")
+        expr = self.expressao()
+        self.expect("RPAREN", "Esperado ')' após a condição")
+        return expr
+
+    def se(self):
+        token = self.expect("KW_IF", "Esperado 'if'")
+        cond = self.condicao()
+        entao = self.bloco()
+        senao = None
+        if self.match("KW_ELSE"):
+            senao = self.bloco()
+        return Se(cond, entao, senao, token.linha, token.coluna)
+
+    def enquanto(self):
+        token = self.expect("KW_WHILE", "Esperado 'while'")
+        cond = self.condicao()
+        corpo = self.bloco()
+        return Enquanto(cond, corpo, token.linha, token.coluna)
+
     def item(self):
         if self.check("KW_INT") or self.check("KW_BOOL"):
             return self.declaracao()
@@ -133,10 +196,14 @@ class Parser:
             return self.bloco()
         elif self.check("KW_PRINT"):
             return self.saida()
+        elif self.check("KW_IF"):
+            return self.se()
+        elif self.check("KW_WHILE"):
+            return self.enquanto()
         elif self.check("IDENT"):
             return self.atribuicao()
         token = self.peek()
-        raise ParserError(token, "Comando inválido. Esperado 'int', 'bool', 'print', '{' ou atribuição")
+        raise ParserError(token, "Comando inválido. Esperado declaração, atribuição, print, if, while ou '{'")
 
     def lista_itens(self):
         comandos = []
@@ -148,20 +215,3 @@ class Parser:
         comandos = self.lista_itens()
         self.expect("EOF", "Código extra após o fim do programa")
         return Programa(comandos)
-
-    def expressao(self):
-        no = self.soma()
-        if self.check("LESS") or self.check("GREATER") or self.check("EQUAL_EQUAL"):
-            op_token = self.advance()
-            direita = self.soma()
-            no = Binaria(op_token.lexema, no, direita, op_token.linha, op_token.coluna)
-        return no
-
-    def soma(self):
-        no = self.termo()
-        while self.check("PLUS") or self.check("MINUS"):
-            op_token = self.advance()
-            op = "+" if op_token.tipo == "PLUS" else "-"
-            direita = self.termo()
-            no = Binaria(op, no, direita, op_token.linha, op_token.coluna)
-        return no

@@ -5,8 +5,10 @@ DIGITS = "0123456789"
 KEYWORDS = {
     "int": "KW_INT",
     "bool": "KW_BOOL",
-    "true": "KW_TRUE",
-    "false": "KW_FALSE",
+    "true": "BOOL_LITERAL",
+    "false": "BOOL_LITERAL",
+    "AND": "AND",
+    "OR": "OR",
     "print": "KW_PRINT",
     "if": "KW_IF",
     "else": "KW_ELSE",
