@@ -17,7 +17,7 @@
 
 Já está pronto: lexer, parser e AST estendidos, análise semântica completa (bloco 1), RI dos comandos simples (bloco 2), os comandos `main.py`, `compilador.py` e `vm.py` e os formatos da RI e do bytecode.
 
-Falta o que está abaixo. **Nenhum bloco depende de outro, só o 7b**, então todo mundo pode começar já. Cada bloco mexe em um arquivo só e já tem os testes prontos esperando.
+Falta o que está abaixo. **Nenhum bloco depende de outro**, então todo mundo pode começar já. Cada bloco mexe em um arquivo só e já tem os testes prontos esperando.
 
 | Bloco | Arquivo | O que fazer | Teste | Sugestão |
 |---|---|---|---|---|
@@ -25,10 +25,11 @@ Falta o que está abaixo. **Nenhum bloco depende de outro, só o 7b**, então to
 | 4 | `minilang/bytecode.py` | `gerar_bytecode`: RI → instruções e resolver os saltos | `test_bloco4_bytecode.py` | Duda / Rafael |
 | 5 | `minilang/vm.py` | `VM.executar`: laço, pilha, memória, saltos e `PRINT` | `test_bloco5_vm.py` | João |
 | 6 | `minilang/vm.py` | `VM.operacao` e `dividir` | `test_bloco6_operacoes.py` | Kauã |
-| 7a | `examples/final_*.min` | programas de exemplo do trabalho final | - | Matheus |
-| 7b | `evidencias/`, README, `RETROSPECTIVA.md` | `.bc` gerado, evidências, contribuições e retrospectiva | `test_bloco7_integracao.py` | Thiagão |
+| 7a | `examples/final_*.min` | exemplos válidos | - | Matheus |
+| 7b | `examples/final_erro_*.min` | exemplos com erro | - | Thiagão |
+| 8 | `evidencias/`, README, `RETROSPECTIVA.md` | `.bc` gerado, evidências, contribuições e retrospectiva | `test_bloco7_integracao.py` | Vinicius |
 
-A coluna "Sugestão" é só uma ideia, troquem à vontade. O 7b é o último: precisa dos blocos 3 a 6 prontos.
+A coluna "Sugestão" é só uma ideia, troquem à vontade. O bloco 8 junta tudo no final, então fica com o Vinicius.
 
 ### Passo a passo
 
@@ -59,19 +60,23 @@ A coluna "Sugestão" é só uma ideia, troquem à vontade. O 7b é o último: pr
 
 **Bloco 6 (VM, operações).** Seções D e F. Em Python `True` também é `int`, então confira o tipo com `tipo_do_valor`. A divisão trunca em direção a zero **sem float**: `(0 - 7) / 2 == -3`. `AND`/`OR` não têm curto-circuito, porque os dois lados já chegam calculados.
 
-**Bloco 7a (exemplos).** Seções 3 e G. Crie em `examples/`:
+**Bloco 7a (exemplos válidos).** Seções 3 e C. Crie em `examples/`:
 - `final_slide.min`: o exemplo da seção 3.1 (saída `14`);
 - `final_laco.min`: o da seção 3.9 (saída `2`, `1`, `true`);
-- `final_if_else.min`: `if`/`else` e o sombreamento da seção C (saída `7`, `true`, `7`);
-- `final_erro_semantico.min`: alguns erros semânticos;
+- `final_if_else.min`: `if`/`else` e o sombreamento da seção C (saída `7`, `true`, `7`).
+
+**Bloco 7b (exemplos com erro).** Tabela "Casos inválidos" da seção G. Crie em `examples/`:
+- `final_erro_lexico.min`: com um `@`;
+- `final_erro_sintatico.min`: por exemplo `if (true) print(1);`;
+- `final_erro_semantico.min`: alguns erros semânticos no mesmo arquivo (ex.: `z = y + 1;`, `int x; x = true;`, `if (1) { }`);
 - `final_divisao_zero.min`: `print(false AND (1 / 0 > 0));`.
 
-**Bloco 7b (entrega).** Seção 6. Quando os blocos 3 a 6 estiverem prontos:
-- tire o skip de `test_bloco7_integracao.py` e confira que passa;
-- gere o bytecode: `python compilador.py examples/final_laco.min -o examples/final_laco.bc`;
-- gere as evidências: `python main.py examples/final_laco.min --etapas > evidencias/final_laco.txt`;
-- preencha a tabela de contribuições abaixo;
-- escreva o `RETROSPECTIVA.md` com as decisões, dificuldades e melhorias de cada um.
+**Bloco 8 (entrega, Vinicius).** Seção 6. Quando os outros blocos estiverem prontos:
+- tirar o skip de `test_bloco7_integracao.py` e conferir que passa;
+- gerar o bytecode: `python compilador.py examples/final_laco.min -o examples/final_laco.bc`;
+- gerar as evidências: `python main.py examples/final_laco.min --etapas > evidencias/final_laco.txt`;
+- preencher a tabela de contribuições abaixo;
+- escrever o `RETROSPECTIVA.md` com as decisões, dificuldades e melhorias de cada um.
 
 ---
 
