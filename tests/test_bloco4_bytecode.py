@@ -3,7 +3,6 @@ import unittest
 from minilang.bytecode import gerar_bytecode
 
 
-@unittest.skip("bloco 4 ainda nao feito")
 class TestesBloco4Bytecode(unittest.TestCase):
 
     def test_exemplo_do_enunciado(self):
