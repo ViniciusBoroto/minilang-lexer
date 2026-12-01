@@ -22,7 +22,7 @@ Falta o que está abaixo. **Nenhum bloco depende de outro, só o 7b**, então to
 | Bloco | Arquivo | O que fazer | Teste | Sugestão |
 |---|---|---|---|---|
 | 3 | `minilang/ri.py` | RI de `if`/`else` e `while` (rótulos e saltos) | `test_bloco3_ri_controle.py` | Luan |
-| 4 | `minilang/bytecode.py` | `gerar_bytecode`: RI → instruções e resolver os saltos | `test_bloco4_bytecode.py` | Duda |
+| 4 | `minilang/bytecode.py` | `gerar_bytecode`: RI → instruções e resolver os saltos | `test_bloco4_bytecode.py` | Duda / Rafael |
 | 5 | `minilang/vm.py` | `VM.executar`: laço, pilha, memória, saltos e `PRINT` | `test_bloco5_vm.py` | João |
 | 6 | `minilang/vm.py` | `VM.operacao` e `dividir` | `test_bloco6_operacoes.py` | Kauã |
 | 7a | `examples/final_*.min` | programas de exemplo do trabalho final | - | Matheus |
@@ -79,7 +79,7 @@ A coluna "Sugestão" é só uma ideia, troquem à vontade. O 7b é o último: pr
 
 | Integrante | RA | Contribuição |
 |---|---|---|
-| Duda | 2017560 | |
+| Duda / Rafael | 2017560 | |
 | João | 2007857 | |
 | Kauã Vinicius | 2018097 | |
 | Luan | 2017588 | |
