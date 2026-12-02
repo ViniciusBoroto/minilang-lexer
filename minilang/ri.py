@@ -66,13 +66,31 @@ class GeradorRI:
             for cmd in no.comandos:
                 self.comando(cmd)
 
-        # BLOCO 3: Se e Enquanto
-        #   if sem else:  IF_FALSE cond GOTO fim, entao, fim:
-        #   if com else:  IF_FALSE cond GOTO senao, entao, GOTO fim, senao:, senao, fim:
-        #   while:        inicio:, cond, IF_FALSE cond GOTO fim, corpo, GOTO inicio, fim:
-        # Crie os rotulos com novo_rotulo(). A ordem esperada esta em tests/test_bloco3_ri_controle.py.
-        elif isinstance(no, Se) or isinstance(no, Enquanto):
-            raise NotImplementedError("bloco 3")
+        elif isinstance(no, Se):
+            cond = self.expressao(no.condicao)
+            fim = self.novo_rotulo()
+            if no.senao is None:
+                self.codigo.append(("if_false", cond, fim))
+                self.comando(no.entao)
+                self.codigo.append(("rotulo", fim))
+            else:
+                senao = self.novo_rotulo()
+                self.codigo.append(("if_false", cond, senao))
+                self.comando(no.entao)
+                self.codigo.append(("goto", fim))
+                self.codigo.append(("rotulo", senao))
+                self.comando(no.senao)
+                self.codigo.append(("rotulo", fim))
+
+        elif isinstance(no, Enquanto):
+            inicio = self.novo_rotulo()
+            fim = self.novo_rotulo()
+            self.codigo.append(("rotulo", inicio))
+            cond = self.expressao(no.condicao)
+            self.codigo.append(("if_false", cond, fim))
+            self.comando(no.corpo)
+            self.codigo.append(("goto", inicio))
+            self.codigo.append(("rotulo", fim))
 
     # devolve o operando onde fica o resultado da expressao
     def expressao(self, no):
