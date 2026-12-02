@@ -3,7 +3,6 @@ import unittest
 from apoio import texto_ri
 
 
-@unittest.skip("bloco 3 ainda nao feito")
 class TestesBloco3Controle(unittest.TestCase):
 
     def test_if_sem_else(self):
