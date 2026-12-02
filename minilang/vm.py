@@ -24,9 +24,11 @@ def tipo_do_valor(v):
     return "?"
 
 
-# BLOCO 6: divisao inteira truncando em direcao a zero, sem usar float. (0 - 7) / 2 == -3
 def dividir(a, b):
-    raise NotImplementedError("bloco 6")
+    q = abs(a) // abs(b)
+    if (a < 0) != (b < 0):
+        return -q
+    return q
 
 
 class VM:
@@ -45,8 +47,43 @@ class VM:
     def executar(self, saida=print):
         raise NotImplementedError("bloco 5")
 
-    # BLOCO 6: calcula a op b conferindo os tipos (use tipo_do_valor).
-    # ADD SUB MUL DIV: int e int -> int (DIV usa dividir e da erro com b == 0)
-    # LT LE GT GE: int e int -> bool | EQ NE: mesmo tipo -> bool | AND OR: bool e bool -> bool
     def operacao(self, op, a, b, onde):
-        raise NotImplementedError("bloco 6")
+        ta = tipo_do_valor(a)
+        tb = tipo_do_valor(b)
+
+        if op in ("ADD", "SUB", "MUL", "DIV", "LT", "LE", "GT", "GE"):
+            if ta != "int" or tb != "int":
+                raise ErroExecucao(f"operacao {op} exige inteiros", onde)
+            if op == "ADD":
+                return a + b
+            if op == "SUB":
+                return a - b
+            if op == "MUL":
+                return a * b
+            if op == "DIV":
+                if b == 0:
+                    raise ErroExecucao("divisao por zero", onde)
+                return dividir(a, b)
+            if op == "LT":
+                return a < b
+            if op == "LE":
+                return a <= b
+            if op == "GT":
+                return a > b
+            return a >= b
+
+        if op in ("EQ", "NE"):
+            if ta != tb or ta == "?":
+                raise ErroExecucao(f"operacao {op} exige operandos do mesmo tipo", onde)
+            if op == "EQ":
+                return a == b
+            return a != b
+
+        if op in ("AND", "OR"):
+            if ta != "bool" or tb != "bool":
+                raise ErroExecucao(f"operacao {op} exige booleanos", onde)
+            if op == "AND":
+                return a and b
+            return a or b
+
+        raise ErroExecucao(f"operacao invalida: {op}", onde)
