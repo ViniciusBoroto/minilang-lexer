@@ -1,0 +1,145 @@
+--- TOKENS ---
+KW_INT("int") 1:1
+IDENT("n") 1:5
+SEMICOLON(";") 1:6
+KW_BOOL("bool") 2:1
+IDENT("ativo") 2:6
+SEMICOLON(";") 2:11
+IDENT("n") 3:1
+ASSIGN("=") 3:3
+INT_LITERAL("2") 3:5
+SEMICOLON(";") 3:6
+IDENT("ativo") 4:1
+ASSIGN("=") 4:7
+BOOL_LITERAL("true") 4:9
+SEMICOLON(";") 4:13
+KW_WHILE("while") 5:1
+LPAREN("(") 5:7
+IDENT("ativo") 5:8
+AND("AND") 5:14
+LPAREN("(") 5:18
+IDENT("n") 5:19
+GREATER(">") 5:21
+INT_LITERAL("0") 5:23
+RPAREN(")") 5:24
+RPAREN(")") 5:25
+LBRACE("{") 5:27
+KW_PRINT("print") 6:5
+LPAREN("(") 6:10
+IDENT("n") 6:11
+RPAREN(")") 6:12
+SEMICOLON(";") 6:13
+IDENT("n") 7:5
+ASSIGN("=") 7:7
+IDENT("n") 7:9
+MINUS("-") 7:11
+INT_LITERAL("1") 7:13
+SEMICOLON(";") 7:14
+RBRACE("}") 8:1
+KW_PRINT("print") 9:1
+LPAREN("(") 9:6
+IDENT("n") 9:7
+EQUAL_EQUAL("==") 9:9
+INT_LITERAL("0") 9:12
+RPAREN(")") 9:13
+SEMICOLON(";") 9:14
+EOF("") 10:1
+
+--- SIMBOLOS ---
+Escopo 0 (global)
+  s0  n  int  1:5
+  s1  ativo  bool  2:6
+Escopo 1 (bloco 5:27)
+  vazio
+
+--- AST ANOTADA ---
+Programa
+  Declaracao(n) -> s0: int
+  Declaracao(ativo) -> s1: bool
+  Atribuicao(n) -> s0
+    Inteiro(2): int
+  Atribuicao(ativo) -> s1
+    Booleano(true): bool
+  Enquanto
+    Binaria(AND): bool
+      Variavel(ativo) -> s1: bool
+      Binaria(>): bool
+        Variavel(n) -> s0: int
+        Inteiro(0): int
+    Bloco
+      Saida
+        Variavel(n) -> s0: int
+      Atribuicao(n) -> s0
+        Binaria(-): int
+          Variavel(n) -> s0: int
+          Inteiro(1): int
+  Saida
+    Binaria(==): bool
+      Variavel(n) -> s0: int
+      Inteiro(0): int
+
+--- RI ---
+  s0 = 0
+  s1 = false
+  s0 = 2
+  s1 = true
+L1:
+  t1 = s0 > 0
+  t2 = s1 AND t1
+  IF_FALSE t2 GOTO L2
+  PRINT s0
+  t3 = s0 - 1
+  s0 = t3
+  GOTO L1
+L2:
+  t4 = s0 == 0
+  PRINT t4
+
+--- MEMORIA ---
+0: s0 int
+1: s1 bool
+2: t1 bool
+3: t2 bool
+4: t3 int
+5: t4 bool
+
+--- BYTECODE ---
+  0  PUSH_INT 0
+  1  STORE 0
+  2  PUSH_BOOL false
+  3  STORE 1
+  4  PUSH_INT 2
+  5  STORE 0
+  6  PUSH_BOOL true
+  7  STORE 1
+  8  LOAD 0
+  9  PUSH_INT 0
+ 10  GT
+ 11  STORE 2
+ 12  LOAD 1
+ 13  LOAD 2
+ 14  AND
+ 15  STORE 3
+ 16  LOAD 3
+ 17  JMP_FALSE 27
+ 18  LOAD 0
+ 19  PRINT
+ 20  LOAD 0
+ 21  PUSH_INT 1
+ 22  SUB
+ 23  STORE 4
+ 24  LOAD 4
+ 25  STORE 0
+ 26  JMP 8
+ 27  LOAD 0
+ 28  PUSH_INT 0
+ 29  EQ
+ 30  STORE 5
+ 31  LOAD 5
+ 32  PRINT
+ 33  HALT
+
+--- SAIDA ---
+2
+1
+true

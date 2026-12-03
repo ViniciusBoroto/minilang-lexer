@@ -9,7 +9,7 @@ OPCODES = {
     "AND": "AND", "OR": "OR",
 }
 
-# BLOCO 4: traduz a RI para bytecode e devolve o dicionario do formato abaixo.
+# Traduz a RI para bytecode e devolve o dicionario do formato abaixo.
 #
 #   {"versao": 1, "instrucoes": [[op, arg], ...], "memoria": [tipos], "origem": [[linha, coluna] ou None, ...]}
 #

@@ -1,130 +1,106 @@
-# Trabalho 02: Analisador Sintático da MiniLang
+# Trabalho Final: Compilador para Bytecode e Máquina Virtual da MiniLang
 
 ## Trabalhos e branches
-
-Cada trabalho da disciplina fica na sua própria branch:
 
 | Trabalho (Moodle) | Branch | Prazo |
 |---|---|---|
 | Trabalho 03 - Analisador Léxico (AP1) | `trabalho-03-lexer` | 22/09/2026 |
 | Trabalho 04 - Analisador Sintático (Aula 09) | `trabalho-04-sintatico` | 02/11/2026 |
 | Atividade da Aula 10 - Análise Semântica | `analise-semantica` | - |
-| Trabalho Final - Compilador e Máquina Virtual (Aula 12) | `trabalho-final` (ainda não criada) | 02/12/2026 |
+| Trabalho Final - Compilador e Máquina Virtual (Aula 12) | `trabalho-final` | **02/12/2026** |
 
-Os Trabalhos 01 e 02 do Moodle não são de código, por isso não estão aqui.
-
-**Esta branch:** Atividade da Aula 10 - Análise Semântica (feita em cima do analisador sintático).
+**Esta branch:** Trabalho Final. Enunciado: `Aula 12 - Trabalho Final MiniLang.pdf` no Moodle.
 
 ---
 
-Implementação de um **Parser Descendente Recursivo** para a linguagem MiniLang, que recebe os tokens do analisador léxico, valida a estrutura sintática segundo a gramática formal LL(1) e constrói a **Árvore Sintática Abstrata (AST)**.
+## Divisão do trabalho
+
+A base (lexer, parser e AST estendidos, análise semântica, RI dos comandos simples, os comandos `main.py`, `compilador.py` e `vm.py` e os formatos da RI e do bytecode) foi montada primeiro. O resto a gente dividiu em blocos, cada um num arquivo e com o seu arquivo de teste:
+
+| Bloco | Arquivo | O que é | Teste | Quem fez |
+|---|---|---|---|---|
+| 3 | `minilang/ri.py` | RI de `if`/`else` e `while` | `test_bloco3_ri_controle.py` | Luan |
+| 4 | `minilang/bytecode.py` | RI para bytecode e resolução dos saltos | `test_bloco4_bytecode.py` | Duda / Rafael |
+| 5 | `minilang/vm.py` | laço da VM: pilha, memória, saltos e `PRINT` | `test_bloco5_vm.py` | João / Vinicius |
+| 6 | `minilang/vm.py` | operações da VM e divisão | `test_bloco6_operacoes.py` | Kauã |
+| 7a | `examples/final_*.min` | exemplos válidos | `test_bloco7_integracao.py` | Matheus |
+| 7b | `examples/final_erro_*.min` | exemplos com erro | `test_bloco7_integracao.py` | Thiagão |
+| 8 | `evidencias/`, README, `RETROSPECTIVA.md` | bytecode gerado, evidências e documentação | - | Vinicius |
 
 ---
 
-## Integrantes da Equipe
-- **Duda / Rafael:** RA 2017560
-- **João:** RA 2007857
-- **Kauã Vinicius:** RA 2018097
-- **Luan:** RA 2017588
-- **Vinicius Boroto:** RA 2017230
-- **Matheus Hespanhol:** RA 2017301
-- **Thiagão:** RA 2017597
----
+## Integrantes e contribuições
 
-## Instruções de Execução
-
-### 1. Executar a Suíte de Testes Automatizados
-Para rodar todos os testes (léxicos e sintáticos):
-```bash
-python -m unittest discover -s tests -v
-```
-
-### 2. Executar um Programa MiniLang
-```bash
-python main.py <caminho_do_arquivo.min>
-```
+| Integrante | RA | Contribuição |
+|---|---|---|
+| Duda / Rafael | 2017560 | classes da AST e formatador textual; bytecode: geração das instruções e resolução dos saltos (bloco 4) |
+| João | 2007857 | laço da VM (bloco 5), dividido e feito junto com o Vinicius |
+| Kauã Vinicius | 2018097 | regras de fator/termo no parser do Trabalho 04; operações da VM e divisão truncada (bloco 6) |
+| Luan | 2017588 | associatividade das expressões no Trabalho 04; RI de `if`/`else` e `while` (bloco 3) |
+| Vinicius Boroto | 2017230 | base (lexer, parser, AST, comandos e formatos), análise semântica, RI dos comandos simples, laço da VM (bloco 5, junto com o João) e entrega (bloco 8) |
+| Matheus Hespanhol | 2017301 | integração lexer/parser/AST na main do Trabalho 04; exemplos válidos (bloco 7a) |
+| Thiagão | 2017597 | testes do lexer e do parser; exemplos com erro léxico, sintático, semântico e de execução (bloco 7b) |
 
 ---
 
-## Entregáveis do Slide
+## Ambiente e uso
 
-### 1. Exemplo de AST Produzida (Slide 2)
-Entrada (`examples/programa_slide2.min`):
-```text
-int x;
-x = 2 + 3 * 4;
-print(x);
-```
+Python 3.8 ou mais novo, sem dependências externas. Rode tudo na pasta raiz do projeto.
 
-Execução:
 ```bash
-python main.py examples/programa_slide2.min
+python compilador.py programa.min -o programa.bc     # compila e salva o bytecode
+python vm.py programa.bc                             # executa o bytecode (sem precisar do .min)
+python main.py programa.min                          # compila e executa
+python main.py programa.min --etapas                 # mostra tokens, simbolos, AST anotada, RI, bytecode e saida
+python -m unittest discover -s tests -v              # testes
 ```
 
-Saída:
-```text
---- AST PRODUZIDA ---
-Programa
-  Declaracao(x)
-  Atribuicao(x)
-    Binaria(+)
-      Inteiro(2)
-      Binaria(*)
-        Inteiro(3)
-        Inteiro(4)
-  Saida
-    Variavel(x)
----------------------
-Análise sintática concluída com sucesso!
+Artefatos de um programa válido (`examples/final_laco.min`): bytecode em `examples/final_laco.bc` e evidências (tokens, símbolos, AST anotada, RI, bytecode e saída da VM, todos da mesma compilação) em `evidencias/final_laco.txt`. A retrospectiva está em `RETROSPECTIVA.md`.
+
+Se a compilação der erro, o programa não é executado e o `compilador.py` apaga um `.bc` antigo com o mesmo nome.
+
+## Organização
+
+```
+minilang/
+  lexer.py       analise lexica (Trabalho 03 + bool, true/false, AND, OR)
+  parser.py      analise sintatica descendente recursiva, monta a AST
+  ast.py         classes da AST e impressao da arvore
+  semantico.py   tabela de simbolos por escopo, vinculos e tipos
+  ri.py          representacao intermediaria                         (bloco 3)
+  bytecode.py    RI -> bytecode, salvar e carregar JSON               (bloco 4)
+  vm.py          maquina virtual de pilha                            (blocos 5 e 6)
+  compilacao.py  junta as etapas do compilador
+compilador.py    comando do compilador
+vm.py            comando da VM
+main.py          compila e executa
+tests/           test_base_* (base) e test_blocoN_* (um por bloco)
 ```
 
-### 2. Exemplo de Diagnóstico Sintático (Slide 6)
-Entrada (`examples/erro_sintatico.min`):
-```text
-print(2 + );
+## Formato do bytecode
+
+O arquivo `.bc` é um JSON:
+
+```json
+{
+ "versao": 1,
+ "instrucoes": [["PUSH_INT", 0], ["STORE", 0], ["LOAD", 0], ["PRINT", null], ["HALT", null]],
+ "memoria": ["int"],
+ "origem": [[1, 5], [1, 5], null, [3, 1], null]
+}
 ```
 
-Execução:
-```bash
-python main.py examples/erro_sintatico.min
-```
+- `instrucoes`: lista de `[opcode, argumento]` (`null` quando não tem). Nos saltos, o argumento é o índice da instrução de destino.
+- `memoria`: tipo de cada posição. Cada variável e cada temporário tem a sua.
+- `origem`: `[linha, coluna]` no fonte de cada instrução, ou `null`.
 
-Saída:
-```text
-Erro sintático em 1:11 - Esperado número, identificador ou '('
-Token encontrado: RPAREN(')')
-```
-*A política adotada é **Fail-Fast**: o parser encerra a análise no primeiro erro sintático encontrado, informando linha, coluna e token rejeitado.*
+## Código reaproveitado
 
----
+- Lexer do Trabalho 03 e parser do Trabalho 04, estendidos com booleanos, `AND`/`OR`, blocos, `if`/`else`, `while` e os níveis de precedência da seção B.
+- Análise semântica da atividade da Aula 10 (branch `analise-semantica`).
+- A branch `feature/repeticaocondicao` (Luan) também tem `if`/`while`, mas inclui `for` e saiu do parser antigo, por isso não foi juntada.
 
-# Atividade da Aula 10: Análise Semântica
+## Limitações
 
-A análise semântica (`minilang/semantico.py`) percorre a AST e:
-
-- cria uma tabela de símbolos para o escopo global e uma para cada bloco `{ }`;
-- liga cada uso de variável à sua declaração (procura do escopo atual até o global);
-- calcula o tipo de cada expressão (`int`, `bool` ou `erro`);
-- mostra os erros com linha e coluna e continua a análise.
-
-Também foram adicionados ao parser: `bool`, `true`, `false`, blocos `{ }` e as comparações `<`, `>` e `==`.
-
-Regras:
-- `+ - * /` recebem `int` e `int` e dão `int`;
-- `<` e `>` recebem `int` e `int` e dão `bool`;
-- `==` recebe dois valores do mesmo tipo e dá `bool`;
-- na atribuição o tipo da expressão tem que ser igual ao da variável;
-- se um lado da expressão já deu erro, o resultado é `erro` e o erro não é repetido.
-
-Exemplo da atividade (`examples/semantico_atividade.min`):
-```bash
-python main.py examples/semantico_atividade.min
-```
-
-Erros encontrados:
-```text
-8:20: '+' precisa de int e int, recebeu int e bool
-9:5: nao pode atribuir bool em 'total' que e int
-11:7: 'acima' nao foi declarado
-12:5: 'total' ja foi declarado neste escopo (em 1:5)
-```
+- O parser para no primeiro erro sintático.
+- Fora do escopo, como pede o enunciado: funções, strings, vetores, entrada de dados, `for`, `break`, `continue` e operadores unários (use `0 - 7`).

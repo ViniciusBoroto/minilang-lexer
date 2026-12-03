@@ -39,11 +39,6 @@ class VM:
         self.tipos = bytecode["memoria"]
         self.origem = bytecode.get("origem") or []
 
-    # BLOCO 5: laco principal. Estado novo a cada chamada (pc = 0, pilha e memoria vazias).
-    # Instrucoes: PUSH_INT, PUSH_BOOL, LOAD, STORE, JMP, JMP_FALSE, PRINT, HALT.
-    # As operacoes (ADD, SUB, ..., AND, OR) tiram b e depois a da pilha e chamam self.operacao(op, a, b, onde).
-    # Erros: instrucao invalida, posicao invalida, LOAD de posicao nao escrita, STORE com tipo errado,
-    # pilha vazia, JMP_FALSE sem bool e LIMITE_PASSOS. Cada linha de saida vai para saida(texto).
     def executar(self, saida=print):
         pc = 0
         pilha = []
