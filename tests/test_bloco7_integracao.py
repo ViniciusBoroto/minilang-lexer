@@ -51,7 +51,6 @@ VALIDOS = [
 ]
 
 
-@unittest.skip("bloco 7 ainda nao feito")
 class TestesBloco7Integracao(unittest.TestCase):
 
     def test_programas_validos(self):

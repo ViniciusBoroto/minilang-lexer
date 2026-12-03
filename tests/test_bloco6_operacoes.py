@@ -9,7 +9,6 @@ def op(nome, a, b):
     return VM_VAZIA.operacao(nome, a, b, [1, 1])
 
 
-@unittest.skip("bloco 6 ainda nao feito")
 class TestesBloco6Operacoes(unittest.TestCase):
 
     def test_divisao_trunca_para_zero(self):

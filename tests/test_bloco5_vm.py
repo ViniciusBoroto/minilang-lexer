@@ -9,7 +9,6 @@ def rodar(instrucoes, memoria=()):
     return saida
 
 
-@unittest.skip("bloco 5 ainda nao feito")
 class TestesBloco5VM(unittest.TestCase):
 
     def test_push_store_load_print(self):
